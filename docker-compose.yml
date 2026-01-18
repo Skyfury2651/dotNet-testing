@@ -1,0 +1,80 @@
+services:
+  sql_bisql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sql_bisql
+    ports:
+      - "1433:1433"
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=YourStrong@Passw0rd
+      - DB_NAME=BIsql
+    volumes:
+      - ./init-db.sh:/usr/src/app/init-db.sh
+      - ./db-schema.sql:/usr/src/app/db-schema.sql
+    command: >
+      /bin/bash -c "
+        sed -i 's/\r$//' /usr/src/app/init-db.sh
+        /opt/mssql/bin/sqlservr &
+        /usr/src/app/init-db.sh;
+        wait
+      "
+
+  sql_toku:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sql_toku
+    ports:
+      - "1434:1433"
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=YourStrong@Passw0rd
+      - DB_NAME=toku_dbSQL
+    volumes:
+      - ./init-db.sh:/usr/src/app/init-db.sh
+      - ./db-schema.sql:/usr/src/app/db-schema.sql
+    command: >
+      /bin/bash -c "
+        sed -i 's/\r$//' /usr/src/app/init-db.sh
+        /opt/mssql/bin/sqlservr &
+        /usr/src/app/init-db.sh;
+        wait
+      "
+
+  sql_stdmaster:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sql_stdmaster
+    ports:
+      - "1435:1433"
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=YourStrong@Passw0rd
+      - DB_NAME=stdmasterSQL
+    volumes:
+      - ./init-db.sh:/usr/src/app/init-db.sh
+      - ./db-schema.sql:/usr/src/app/db-schema.sql
+    command: >
+      /bin/bash -c "
+        sed -i 's/\r$//' /usr/src/app/init-db.sh
+        /opt/mssql/bin/sqlservr &
+        /usr/src/app/init-db.sh;
+        wait
+      "
+
+  sql_bimaster:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sql_bimaster
+    ports:
+      - "1436:1433"
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=YourStrong@Passw0rd
+      - DB_NAME=BiMasterSql
+    volumes:
+      - ./init-db.sh:/usr/src/app/init-db.sh
+      - ./db-schema.sql:/usr/src/app/db-schema.sql
+    command: >
+      /bin/bash -c "
+        sed -i 's/\r$//' /usr/src/app/init-db.sh
+        /opt/mssql/bin/sqlservr &
+        /usr/src/app/init-db.sh;
+        wait
+      "

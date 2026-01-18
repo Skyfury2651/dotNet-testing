@@ -1,0 +1,24 @@
+@using BiProject.Models
+@using MudBlazor
+
+<MudDialog>
+    <DialogContent>
+        <MudTextField @bind-Value="Product.Name" Label="Product Name" Required="true" />
+        <MudTextField @bind-Value="Product.Category" Label="Category" Required="true" />
+        <MudNumericField @bind-Value="Product.Price" Label="Price" Format="C2" Required="true" />
+        <MudNumericField @bind-Value="Product.Stock" Label="Stock" Required="true" />
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Cancel</MudButton>
+        <MudButton Color="Color.Primary" OnClick="Submit">Save</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; } = default!;
+
+    [Parameter] public Product Product { get; set; } = new Product();
+
+    private void Submit() => MudDialog.Close(DialogResult.Ok(Product));
+    private void Cancel() => MudDialog.Cancel();
+}

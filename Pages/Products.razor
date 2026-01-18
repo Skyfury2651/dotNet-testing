@@ -1,0 +1,105 @@
+@page "/products"
+@inject IProductService ProductService
+@inject ISnackbar Snackbar
+
+@inject IDialogService DialogService
+@using BiProject.Components
+
+<MudText Typo="Typo.h4" GutterBottom="true">Product Management</MudText>
+
+<MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="OpenCreateDialog" Class="mb-4">Add New Product</MudButton>
+
+<MudTable Items="@_products" Hover="true" Bordered="true" Striped="true">
+    <HeaderContent>
+        <MudTh>ID</MudTh>
+        <MudTh>Name</MudTh>
+        <MudTh>Category</MudTh>
+        <MudTh>Price</MudTh>
+        <MudTh>Stock</MudTh>
+        <MudTh>Actions</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="ID">@context.Id</MudTd>
+        <MudTd DataLabel="Name">@context.Name</MudTd>
+        <MudTd DataLabel="Category">@context.Category</MudTd>
+        <MudTd DataLabel="Price">@context.Price.ToString("C")</MudTd>
+        <MudTd DataLabel="Stock">@context.Stock</MudTd>
+        <MudTd DataLabel="Actions">
+            <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Info" OnClick="@(() => OpenEditDialog(context))" />
+            <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" OnClick="@(() => DeleteProduct(context.Id))" />
+        </MudTd>
+    </RowTemplate>
+</MudTable>
+
+@code {
+    private IEnumerable<Product> _products = new List<Product>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadProducts();
+    }
+
+    private async Task LoadProducts()
+    {
+        try 
+        {
+            _products = await ProductService.GetProductsAsync();
+        }
+        catch (Exception)
+        {
+            Snackbar.Add("Database connection failed. Loading mock data for demonstration.", Severity.Warning);
+            // Mock data for demonstration since no real DB is configured
+            _products = new List<Product>
+            {
+                new Product { Id = 1, Name = "BI Dashboard Pro", Category = "Software", Price = 499.99m, Stock = 100 },
+                new Product { Id = 2, Name = "Data Connector", Category = "Utilities", Price = 99.00m, Stock = 50 },
+                new Product { Id = 3, Name = "SQL Optimizer", Category = "Tool", Price = 150.00m, Stock = 20 }
+            };
+        }
+    }
+
+    private async Task OpenCreateDialog()
+    {
+        var options = new DialogOptions { CloseOnEscapeKey = true };
+        var dialog = DialogService.Show<ProductDialog>("Add Product", options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            var newProduct = (Product)result.Data;
+            await ProductService.SaveProductAsync(newProduct);
+            await LoadProducts();
+            Snackbar.Add("Product added", Severity.Success);
+        }
+    }
+
+    private async Task OpenEditDialog(Product product)
+    {
+        var parameters = new DialogParameters { ["Product"] = new Product
+        { 
+            Id = product.Id, 
+            Name = product.Name, 
+            Category = product.Category, 
+            Price = product.Price, 
+            Stock = product.Stock 
+        }};
+
+        var dialog = DialogService.Show<ProductDialog>("Edit Product", parameters);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            var updatedProduct = (Product)result.Data;
+            await ProductService.SaveProductAsync(updatedProduct);
+            await LoadProducts();
+            Snackbar.Add("Product updated", Severity.Success);
+        }
+    }
+
+    private async Task DeleteProduct(int id)
+    {
+        await ProductService.DeleteProductAsync(id);
+        await LoadProducts();
+        Snackbar.Add("Product deleted", Severity.Success);
+    }
+}
